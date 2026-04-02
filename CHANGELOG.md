@@ -28,12 +28,7 @@ The scope of what is covered by the version number excludes:
 - test the newly created rock:<br/>
   `luarocks install statemachine`
 
-## Version history
 
-### Version X.Y.Z, unreleased
-
-- some change
-
-### Version 0.1.0, released 01-Jan-2022
+### Version 0.1.0, released 02-Apr-2026
 
 - initial release

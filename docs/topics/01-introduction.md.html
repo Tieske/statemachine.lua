@@ -100,22 +100,22 @@ callback-driven API for defining states, transitions, and shared context. There 
     states = {
         locked = {
             enter = <span class="keyword">function</span>(self, ctx, from) <span class="comment">-- Note: from is <code>nil</code> when first started!
-</span>                <span class="comment">-- Executed when this state is entered (called from <a href="../index.html#SMInstance:transition_to">transition_to</a>).
+</span>                <span class="comment">-- Executed when this state is entered (called from <code>transition_to</code>).
 </span>                <span class="comment">-- The return value from this callback is passed back to user code as the result
-</span>                <span class="comment">-- from <a href="../index.html#SMInstance:transition_to">transition_to</a>.
+</span>                <span class="comment">-- from <code>transition_to</code>.
 </span>                <span class="comment">-- When using the <a href="../index.html#SMInstance:step">step</a> method to drive progress, then by convention the
 </span>                <span class="comment">-- return value should be the number of seconds before the next call to <a href="../index.html#SMInstance:step">step</a>.
 </span>                <span class="keyword">return</span> <span class="number">1</span>  <span class="comment">-- call the step method in 1 second (return nil to not call <a href="../index.html#SMInstance:step">step</a>)
 </span>            <span class="keyword">end</span>,
             leave = <span class="keyword">function</span>(self, ctx, to)
-                <span class="comment">-- executed when the state is changing away from this state (called from <a href="../index.html#SMInstance:transition_to">transition_to</a>).
+                <span class="comment">-- executed when the state is changing away from this state (called from <code>transition_to</code>).
 </span>                <span class="comment">-- No relevant return values.
 </span>            <span class="keyword">end</span>,
             step = <span class="keyword">function</span>(self, ctx)
                 <span class="comment">-- This callback can be used to drive the progress from an external runloop.
 </span>                <span class="comment">-- This is optional. If used then this callback should (by convention) return
 </span>                <span class="comment">-- the delay until the next time <a href="../index.html#SMInstance:step">step</a> should be called.
-</span>                <span class="comment">-- If <a href="../index.html#SMInstance:transition_to">transition_to</a> is called from this callback, then you probably want to
+</span>                <span class="comment">-- If <code>transition_to</code> is called from this callback, then you probably want to
 </span>                <span class="comment">-- return its results (the result from the new-state's <code>enter</code> callback). Since
 </span>                <span class="comment">-- that will be the delay the new-state has requested for calling its <a href="../index.html#SMInstance:step">step</a>
 </span>                <span class="comment">-- method.
@@ -154,7 +154,7 @@ callback-driven API for defining states, transitions, and shared context. There 
 })
 
 <span class="comment">-- Create instances (cheap, each with its own context)
-</span><span class="keyword">local</span> door1 = <span class="function-name">DoorLock</span>({ count = <span class="number">0</span> })
+</span><span class="keyword">local</span> door1, delay1 = <span class="function-name">DoorLock</span>({ count = <span class="number">0</span> })
 <span class="keyword">local</span> door2 = <span class="function-name">DoorLock</span>({ count = <span class="number">0</span> })
 </pre>
 
@@ -165,7 +165,7 @@ callback-driven API for defining states, transitions, and shared context. There 
 <p>Each state can define <code>enter</code>, <code>leave</code>,and <a href="../index.html#SMInstance:step">step</a> callbacks, and each transition defines a callback that also acts as a <strong>guard</strong>. When transitioning from state A to state B, the sequence is:</p>
 
 <ol>
-    <li><strong>Transition callback (guard)</strong> — must return a truthy value to allow the transition. Return <code>nil, &quot;reason&quot;</code> to block it; <a href="../index.html#SMInstance:transition_to">transition_to</a> will then return <code>nil, err</code> without touching the states.</li>
+    <li><strong>Transition callback (guard)</strong> — must return a truthy value to allow the transition. Return <code>nil, &quot;reason&quot;</code> to block it; <code>transition_to</code> will then return <code>nil, err</code> without touching the states.</li>
     <li><strong>Leave callback</strong></li>
     <li>The current state is updated (<code>get_current_state()</code> now returns the new state)</li>
     <li><strong>Enter callback</strong></li>
@@ -193,9 +193,9 @@ step = <span class="keyword">function</span>(self, ctx) <span class="keyword">en
 </pre>
 
 
-<p><a href="../index.html#SMInstance:transition_to">transition_to</a> returns whatever the <code>enter</code> callback of the new state returns (or
+<p><code>transition_to</code> returns whatever the <code>enter</code> callback of the new state returns (or
 <code>true</code> when <code>enter</code> returns nothing). This means that when <a href="../index.html#SMInstance:step">step</a> calls
-<a href="../index.html#SMInstance:transition_to">transition_to</a>, it must <code>return</code> that result so the new state's requested delay
+<code>transition_to</code>, it must <code>return</code> that result so the new state's requested delay
 propagates back to the external loop:</p>
 
 
@@ -277,13 +277,14 @@ step = <span class="keyword">function</span>(self, ctx)
 
 <p>The step logic and timing are plain user code inside the callbacks. The state machine
 only provides the <a href="../index.html#SMInstance:step">step</a> delegation and the return-value propagation through
-<a href="../index.html#SMInstance:transition_to">transition_to</a> — everything else is up to the caller.</p>
+<code>transition_to</code> — everything else is up to the caller.</p>
 
 
 </div> <!-- id="content" -->
 </div> <!-- id="main" -->
 <div id="about">
-<i>generated by <a href="http://github.com/lunarmodules/LDoc">LDoc 1.5.0</a></i>
+<i>generated by <a href="http://github.com/lunarmodules/ldoc">LDoc 1.5.0</a></i>
+<i style="float:right;">Last updated 2026-04-02 13:24:07 </i>
 </div> <!-- id="about" -->
 </div> <!-- id="container" -->
 </body>
