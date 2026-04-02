@@ -88,7 +88,7 @@ local DoorLock = StateMachine({
 })
 
 -- Create instances (cheap, each with its own context)
-local door1 = DoorLock({ count = 0 })
+local door1, delay1 = DoorLock({ count = 0 })
 local door2 = DoorLock({ count = 0 })
 ```
 

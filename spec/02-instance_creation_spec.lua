@@ -34,6 +34,27 @@ describe("statemachine instance creation", function()
     end)
 
 
+    it("returns initial enter result as second return value", function()
+      local DelayClass = StateMachine({
+        initial_state = "idle",
+        states = {
+          idle = {
+            enter = function()
+              return 7
+            end,
+            transitions = {},
+          },
+        },
+      })
+
+      local sm, delay = DelayClass()
+
+      assert.is.table(sm)
+      assert.equals("idle", sm:get_current_state())
+      assert.equals(7, delay)
+    end)
+
+
     it("creates an instance with provided context", function()
       local ctx = { count = 0 }
       local sm = MyClass(ctx)

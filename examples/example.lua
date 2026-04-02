@@ -95,11 +95,15 @@ local DoorLock = StateMachine({
 })
 
 -- Step 2: Create instances (cheap — just stores ctx and enters initial state)
-local door = DoorLock({
+local door, initial_delay = DoorLock({
   failed_attempts = 0,
   max_attempts = 3,
   log = {},
 })
+
+if type(initial_delay) == "number" then
+  print(string.format("⏱️  Initial delay requested: %s", tostring(initial_delay)))
+end
 
 -- Demonstrate the state machine
 print("\n=== Smart Door Lock Demo ===\n")

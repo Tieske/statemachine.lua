@@ -204,7 +204,7 @@ function SMInstance:transition_to(new_state)
     -- invoke guard; a falsy return blocks the transition
     local ok, err = transition_fn(self, ctx, new_state)
     if not ok then
-      return nil, err
+      return nil, err or "unknown guard error"
     end
 
     -- leave old state
@@ -274,6 +274,9 @@ SMClass.__index = SMClass
 --- Create a new instance from this class.
 -- @tparam[opt={}] table ctx the shared context table
 -- @treturn SMInstance a new state machine instance
+-- @treturn any the return value of the initial state's `enter` callback, or `true` if it returned
+-- nothing (typically this is the number of seconds after which to call the `step` callback, but it
+-- can be used for any purpose).
 -- @name SMClass
 function SMClass:__call(ctx)
   ctx = ctx or {}
@@ -285,9 +288,7 @@ function SMClass:__call(ctx)
     _states = self._states,
   }, SMInstance)
 
-  instance:transition_to(self._initial_state)
-
-  return instance
+  return instance, instance:transition_to(self._initial_state)
 end
 
 
