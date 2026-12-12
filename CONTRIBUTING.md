@@ -77,7 +77,7 @@ Testing is done using the busted test framework, LuaCheck for linting, and LuaCo
 
 Use `make test` and `make lint` to run the tests. Coverage information will be in the file `luacov.report.out`.
 
-**AI agents** should NOT use the makefile to test but directly use Busted as specified in `spec/AGENTS.mnd`.
+**AI agents** should NOT use the makefile to test but directly use Busted as specified in `spec/AGENTS.md`.
 
 In this library we adhere to a rigorous standard of quality: every feature, function, or component added to the codebase is accompanied by comprehensive tests, where reasonable and applicable. This ensures reliability, maintainability, and robustness, and provides a safety net for future changes. Exceptions to this rule are documented and justified, so that our development process remains transparent.
 
@@ -123,13 +123,15 @@ the recommended style are welcome!**
 ### Modules
 
 When writing a module (a Lua file), separate logical blocks of code with
-**two** blank lines:
+**three** blank lines:
 
 ```lua
 local foo = require "some_module.foo"
 
 
+
 local _M = {}
+
 
 
 function _M.bar()
@@ -137,9 +139,11 @@ function _M.bar()
 end
 
 
+
 function _M.baz()
   -- do thing...
 end
+
 
 
 return _M
@@ -299,6 +303,27 @@ local function check_name(name)
 end
 ```
 
+Prefer if-then-error over assertions:
+
+```lua
+-- bad
+local function some_func(name)
+  -- string concatenation happens on good- and failure-case
+  assert(type(name) == "string", "expected name to be a string, got " .. type(name))
+
+  -- do work
+end
+
+-- good
+local function some_func(name)
+  if type(name) ~= "string" then
+    error("expected name to be a string, got " .. type(name))
+  end
+
+  -- do work
+end
+```
+
 Follow the return values conventions: Lua supports multiple return values, and
 by convention, handles recoverable errors by returning `nil` plus a `string`
 describing the error:
@@ -325,7 +350,7 @@ local function check()
 end
 ```
 
-When a function call makes a line go over 80 characters, **do** align the
+When a function call makes a line go over 100 characters, **do** align the
 overflowing arguments to the first one:
 
 ```lua
@@ -447,7 +472,7 @@ end
 local foo = bar and "hello" or "world"
 ```
 
-When an expression makes a line longer than 80 characters, **do** align the
+When an expression makes a line longer than 100 characters, **do** align the
 expression on the following lines:
 
 ```lua
