@@ -166,6 +166,11 @@ SMInstance.__index = SMInstance
 -- `ok, err` convention. A missing transition path (programming error) still
 -- raises a hard error.
 --
+-- The state is updated before `enter` is called; `enter` cannot reject or undo
+-- the transition. Use the guard to prevent a transition, or handle an entry
+-- operation's failure separately or by transitioning to a reachable failure state.
+-- Errors raised by `enter` propagate without rolling back the state change.
+--
 -- @usage
 -- transitions = {
 --     unlocked = function(self, ctx, to)
@@ -176,9 +181,10 @@ SMInstance.__index = SMInstance
 --     end,
 -- }
 -- @tparam string new_state the target state name
--- @treturn[1] any the return value of the new state's `enter` callback, or `true` if it returned
--- nothing (typically this is the number of seconds after which to call the `step` callback, but it
--- can be used for any purpose).
+-- @treturn[1] any the first return value of the new state's `enter` callback, or `true` if it is
+-- nil or absent. Additional values are discarded; `false` is returned unchanged and does not
+-- undo the transition. The value is typically the number of seconds after which to call `step`,
+-- but it can be used for any purpose.
 -- @treturn[2] nil
 -- @treturn[2] string error/reason if the guard blocks the transition
 -- @raise error if the state does not exist or no transition path exists
@@ -274,9 +280,9 @@ SMClass.__index = SMClass
 --- Create a new instance from this class.
 -- @tparam[opt={}] table ctx the shared context table
 -- @treturn SMInstance a new state machine instance
--- @treturn any the return value of the initial state's `enter` callback, or `true` if it returned
--- nothing (typically this is the number of seconds after which to call the `step` callback, but it
--- can be used for any purpose).
+-- @treturn any the first return value of the initial state's `enter` callback, or `true` if it is
+-- nil or absent; additional values are discarded (typically this is the number of seconds after
+-- which to call the `step` callback, but it can be used for any purpose).
 -- @name SMClass
 function SMClass:__call(ctx)
   ctx = ctx or {}

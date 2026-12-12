@@ -35,11 +35,11 @@ local DoorLock = StateMachine({
         locked = {
             enter = function(self, ctx, from) -- Note: from is `nil` when first started!
                 -- Executed when this state is entered (called from `transition_to`).
-                -- The return value from this callback is passed back to user code as the result
-                -- from `transition_to`.
+                -- The first return value is passed back as the result from `transition_to`;
+                -- nil or no return value becomes true.
                 -- When using the `step` method to drive progress, then by convention the
                 -- return value should be the number of seconds before the next call to `step`.
-                return 1  -- call the step method in 1 second (return nil to not call `step`)
+                return 1  -- call the step method in 1 second
             end,
             leave = function(self, ctx, to)
                 -- executed when the state is changing away from this state (called from `transition_to`).
@@ -50,12 +50,12 @@ local DoorLock = StateMachine({
                 -- This is optional. If used then this callback should (by convention) return
                 -- the delay until the next time `step` should be called.
                 -- If `transition_to` is called from this callback, then you probably want to
-                -- return its results (the result from the new-state's `enter` callback). Since
+                -- return its result (the first result from the new-state's `enter` callback). Since
                 -- that will be the delay the new-state has requested for calling its `step`
                 -- method.
                 if ctx.some_condition then
                     local ok_delay, err = self:transition_to("unlocked")
-                    if ok_delay then
+                    if ok_delay ~= nil then
                         -- the transition is allowed
                         return ok_delay -- return the delay to call `step`
                     else
@@ -103,6 +103,19 @@ Each state can define `enter`, `leave`,and `step` callbacks, and each transition
 
 _Note:_ On initial state entry (during instance creation), only the `enter` callback fires with `source_state` as `nil`.
 
+The `enter` callback cannot reject or undo the transition: the state has already
+changed. Use the transition guard for checks that must prevent a state change.
+If an operation started by `enter` fails, handle it separately or transition to
+a reachable failure state. An error raised by the callback propagates to the
+caller and does not roll back the state change.
+
+After an allowed transition, `transition_to` returns only the first value from
+`enter`; a `nil` first value (including no return value) becomes `true`.
+Additional values are discarded, so `enter` cannot report an error by returning
+`nil, err`. A non-nil first value, including `false`, is returned unchanged and
+does not undo the transition. Instance creation similarly returns the instance
+followed by this initial `enter` result.
+
 
 ## 1.4 Time-driven states and the step loop
 
@@ -120,8 +133,8 @@ have no time-driven behaviour simply return nothing:
 step = function(self, ctx) end  -- no-op; signals no stepping needed
 ```
 
-`transition_to` returns whatever the `enter` callback of the new state returns (or
-`true` when `enter` returns nothing). This means that when `step` calls
+`transition_to` returns the first value from the new state's `enter` callback (or
+`true` when that value is `nil`). This means that when `step` calls
 `transition_to`, it must `return` that result so the new state's requested delay
 propagates back to the external loop:
 
